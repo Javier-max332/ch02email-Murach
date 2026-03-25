@@ -21,8 +21,14 @@
     <body>
         <div class="container mt-5">
             <div class="row">
-                <div class="col">
+                <div class="col-lg-6">
                     <h1>Elementos de la lista</h1>
+                </div>
+                <div class="col-lg-6 text-end">
+                    <a href="emailList?action=join" class="btn btn-info" role="button">Nuevo Usuario</a>
+                </div>
+                <div class="col">
+                    
                     <hr>
                     <table class="table table-striped">
                         <thead>

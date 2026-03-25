@@ -37,24 +37,52 @@ public class EmailListServlet extends HttpServlet {
         if (action == null) {
             action = "join"; //default action
         }
-
+        
+        
         // perform action and set URL to appropiate page
         if (action.equals("join")) {
             url = "/index.html";
-        }else if (action.equals("listado")){
+        } else if (action.equals("eliminar")) { //pide confirmación para eliminar el usuario
+            //obtenemos el email del usuario a eliminar
+            String email = request.getParameter("email");
+
+            // pasamos a la página confirmar-eliminación el email a eliminar
+            request.setAttribute("email", email);
+
+            url = "/confirmar-eliminacion.jsp";
+        } else if (action.equals("aceptar-eliminacion")) { //efectua la eliminación del usuario
+            String email = request.getParameter("email");
+
+            int result = UserDB.delete(email);
+
+            if (result > 0) {
+                //volvemos a realizar una consulta para actualizar la lista de usuarios
+                List<User> users = UserDB.getAllUsers();
+
+                //establecemos el valor del atributo users con la lista obtenida d
+                //usuarios
+                request.setAttribute("users", users);
+
+                url = "/listado-de-usuarios.jsp";
+            } else {
+                request.setAttribute("mensaje", "Hubo un problema al querer eliminar el usuario de la base de datos");
+                request.setAttribute("error", murach.data.Error.descripcion);
+                url = "/error.jsp";
+            }
+        } else if (action.equals("listado")) {
             //declaramos un objeto de tipo ArrayList
             List<User> users = UserDB.getAllUsers();
-            
+
             //establecemos el valor del atributo users con la lista obtenida d
             //usuarios
-            request.setAttribute("users", users);         
-            
+            request.setAttribute("users", users);
+
             // especificamos la página a mostrar
             url = "/listado-de-usuarios.jsp";
-        }else if (action.equals("add")) {
+        } else if (action.equals("add")) {
             //getParameters from the request
-            request.setCharacterEncoding("UTF-8");
-            response.setCharacterEncoding("UTF-8");
+            request.setCharacterEncoding("utf-8");
+            response.setCharacterEncoding("utf-8");
             String firstName = request.getParameter("firstName");
             String lastName = request.getParameter("lastName");
             String email = request.getParameter("email");
