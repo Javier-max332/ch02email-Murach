@@ -1,6 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ *
  */
 package murach.data;
 
@@ -8,13 +9,18 @@ import murach.business.User;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
 /**
- *
+ * Permite realizar las operaciones CRUD en la entidad user de la base de datos
+ * murach
+ * 
  * @author Javier
  */
 public class UserDB {
+    
     /**
      * Insert un nuevo usuario en la bd
+     * 
      * @param user
      * @return 
      */
@@ -117,8 +123,7 @@ public class UserDB {
         PreparedStatement ps = null;
         
         String query = "DELETE FROM user "
-                + "WHERE Email = ?";
-        
+                + "WHERE Email = ?";       
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, email);
@@ -132,5 +137,75 @@ public class UserDB {
             DBUtil.closePreparedStatement(ps);
             pool.freeConnection(connection);
         }
+    }// fin del método
+    
+    /**
+     * Modifica los datos de un usuario existente
+     * @param user recibe un ibjeto de tipo user como parámetro
+     * @return
+     */
+    public static int update(User user) {
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+        PreparedStatement ps = null;
+        
+        String query = "UPDATE user SET "
+                + "FirstName = ?, "
+                + "LastName = ?"
+                + " WHERE Email = ?";
+        try {
+            ps = connection.prepareStatement(query);
+            ps.setString(1, user.getFirstName());
+            ps.setString(2, user.getLastName());
+            ps.setString(3, user.getEmail());
+            
+            return ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println(e);
+            Error.descripcion = e.getMessage();
+            return 0;
+        } finally {
+            DBUtil.closePreparedStatement(ps);
+            pool.freeConnection(connection);
+        }
+    }//Fin del método
+    
+    /**
+     * Retorna los datos de un usuario que
+     * concuerde con el email especificado
+     * @param email // email del usuario
+     * @return 
+     */
+    public static User findUserById(String email) {
+        ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        
+        String query = "SELECT * FROM user "
+                + "WHERE Email = ?";
+        try {
+            ps = connection.prepareStatement(query);
+            ps.setString(1, email);
+            rs = ps.executeQuery();
+            User user = null;
+            if (rs.next()) {
+                user = new User();
+                user.setFirstName(rs.getString("FirstName"));
+                user.setLastName(rs.getString("LastName"));
+                user.setEmail(rs.getString("Email"));
+            }
+            return user;
+        } catch (SQLException e) {
+            System.out.println(e);
+            Error.descripcion = e.getMessage();
+            return null;
+        } finally {
+            DBUtil.closeResultSet(rs);
+            DBUtil.closePreparedStatement(ps);
+            pool.freeConnection(connection);
+        }
+        
     }
+    
 }

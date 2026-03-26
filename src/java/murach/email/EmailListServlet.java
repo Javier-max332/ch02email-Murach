@@ -1,6 +1,7 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
+ *
  */
 package murach.email;
 import java.io.IOException;
@@ -99,6 +100,34 @@ public class EmailListServlet extends HttpServlet {
                 url = "/thanks.jsp"; // the "thanks" page
             } else {
                 request.setAttribute("mensaje", "Hubo un problema al querer guardar la información en la base de datos");
+                request.setAttribute("error", murach.data.Error.descripcion);
+                url = "/error.jsp";
+            }
+        } else if(action.equals("modificar")) {
+            String email = request.getParameter("email");
+            
+            //busca usuario en la DB para tener sus datos actuales 
+            User user = UserDB.findUserById(email);
+            
+            request.setAttribute("user", user);
+            
+            url = "/editar.jsp"; //Ir a la página del formualario 
+        } else if(action.equals("editar-usuario")) {
+            String firstName = request.getParameter("firstName");
+            String lastName = request.getParameter("lastName");
+            String email = request.getParameter("email");
+            
+            //Objeto con los datos nuevos 
+            User user = new User(firstName, lastName, email);
+            
+            int result = UserDB.update(user);
+            
+            if (result > 0) {
+                request.setAttribute("mensaje", "Datos actualizados correctamente.");
+                request.setAttribute("user", user);
+                url = "/thanks.jsp";
+            } else {
+                request.setAttribute("mensaje", "Error al actualizar los datos.");
                 request.setAttribute("error", murach.data.Error.descripcion);
                 url = "/error.jsp";
             }
