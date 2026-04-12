@@ -2,6 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  *
+
  */
 package murach.email;
 import java.io.IOException;
@@ -10,13 +11,16 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import murach.business.Rol;
 import murach.business.User;
+import murach.data.RolDB;
 import murach.data.UserDB;
 
 /**
  *
  * @author alopezorozco
  */
+
 public class EmailListServlet extends HttpServlet {
 
     /**
@@ -31,19 +35,62 @@ public class EmailListServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        String url = "/index.html";
+        String url = "/index.jsp";
+        
+       
 
         //get current action
         String action = request.getParameter("action");
+        
         if (action == null) {
             action = "join"; //default action
         }
-        
-        
+
         // perform action and set URL to appropiate page
         if (action.equals("join")) {
-            url = "/index.html";
-        } else if (action.equals("eliminar")) { //pide confirmación para eliminar el usuario
+                      
+             //  creamos una lista para recuperar todos los roles y mostrarlos en
+            // select
+            List<Rol> roles = RolDB.getAllRols();
+            
+            // creamos el atributo roles para pasarlo mediante el método request
+            // a la página de index.jsp
+            request.setAttribute("roles", roles); 
+            
+            url = "/index.jsp";
+        } else if(action.equals("modificar")){ //condicional para realizar modificaciones
+            //obtenemos el email pasado como parámetro
+            String email = request.getParameter("email");
+            
+            //creamos un objeto de tipo user y buscamos sus datos en la bd
+            User user = UserDB.findUserById(email);
+            
+            // establecemos el atributo user para mostrar sus datos en la página
+            request.setAttribute("user", user);           
+            
+            url = "/editar.jsp";
+        } else if (action.equals("editar-usuario")){ // se almacenan los cambios en la bd
+            String firstName = request.getParameter("firstName");
+            String lastName = request.getParameter("lastName");
+            String email = request.getParameter("email");
+
+           
+            // store data in User object and save User Object in database
+            User user = new User(firstName, lastName, email);
+            int result = UserDB.update(user);
+
+            //si resultado es mayor que 0 entonces se realizó con éxito la operación
+            if (result > 0) {
+                request.setAttribute("mensaje", "Los cambios han sido guardados");
+                request.setAttribute("user", user);
+                url = "/thanks.jsp"; // the "thanks" page
+            } else {
+                request.setAttribute("mensaje", "Hubo un problema al querer editar la información en la base de datos");
+                request.setAttribute("error", murach.data.Error.descripcion);
+                url = "/error.jsp";
+            }
+            
+        }else if (action.equals("eliminar")) { //pide confirmación para eliminar el usuario
             //obtenemos el email del usuario a eliminar
             String email = request.getParameter("email");
 
@@ -81,18 +128,23 @@ public class EmailListServlet extends HttpServlet {
             // especificamos la página a mostrar
             url = "/listado-de-usuarios.jsp";
         } else if (action.equals("add")) {
-            //getParameters from the request
-            request.setCharacterEncoding("utf-8");
-            response.setCharacterEncoding("utf-8");
+            // se obtienen los datos del formulario para registrar un nuevo usuario
             String firstName = request.getParameter("firstName");
             String lastName = request.getParameter("lastName");
             String email = request.getParameter("email");
+            int id = Integer.parseInt(request.getParameter("miRol"));
+            
+            // obtenemos un objeto de tipo rol con el id. del rol obtenido
+            // anteriormente
+            Rol rol = RolDB.findRolById(id);
 
-            System.out.println(lastName);
+            
             // store data in User object and save User Object in database
-            User user = new User(firstName, lastName, email);
+            User user = new User(firstName, lastName, email, rol);
             int result = UserDB.insert(user);
-
+            
+            List<Rol> roles = RolDB.getAllRols();
+            request.setAttribute("roles", roles);
             //si resultado es mayor que 0 entonces se realizó con éxito la operación
             if (result > 0) {
                 request.setAttribute("mensaje", "El usuario fue dado de alta en la bd");
@@ -100,34 +152,6 @@ public class EmailListServlet extends HttpServlet {
                 url = "/thanks.jsp"; // the "thanks" page
             } else {
                 request.setAttribute("mensaje", "Hubo un problema al querer guardar la información en la base de datos");
-                request.setAttribute("error", murach.data.Error.descripcion);
-                url = "/error.jsp";
-            }
-        } else if(action.equals("modificar")) {
-            String email = request.getParameter("email");
-            
-            //busca usuario en la DB para tener sus datos actuales 
-            User user = UserDB.findUserById(email);
-            
-            request.setAttribute("user", user);
-            
-            url = "/editar.jsp"; //Ir a la página del formualario 
-        } else if(action.equals("editar-usuario")) {
-            String firstName = request.getParameter("firstName");
-            String lastName = request.getParameter("lastName");
-            String email = request.getParameter("email");
-            
-            //Objeto con los datos nuevos 
-            User user = new User(firstName, lastName, email);
-            
-            int result = UserDB.update(user);
-            
-            if (result > 0) {
-                request.setAttribute("mensaje", "Datos actualizados correctamente.");
-                request.setAttribute("user", user);
-                url = "/thanks.jsp";
-            } else {
-                request.setAttribute("mensaje", "Error al actualizar los datos.");
                 request.setAttribute("error", murach.data.Error.descripcion);
                 url = "/error.jsp";
             }

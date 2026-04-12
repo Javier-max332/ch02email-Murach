@@ -17,10 +17,10 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.js"></script>
     </head>
     <body>
-        <div class='container'>
+        <div class='container mt-5'>
             <div class='row'>
                 <div class='col'>
-                    <h1 class='container'>Thanks for joining our email list</h1>
+                    <h1>Thanks for joining our email list</h1>
                 </div>
             </div>
         </div>
@@ -36,14 +36,16 @@
                     <span>${user.firstName}</span><br>
                     <label>Last Name:</label>
                     <span>${user.lastName}</span><br>
+                    <label>Rol:</label>
+                    <span>${user.rol.nombre}</span>
                     <div class="alert alert-primary mt-5" role="alert">${mensaje}</div>
                     
                     <p>To enter another email address, click on the Back<br>
                     Button in your browser or the Return button show below.</p>
                     
-                    <form action="" method="get">
-                        <input type="hidden" name="action" values="join">
-                        <input type="submit" class="btn btn-primary" values="Return">
+                    <form action="emailList" method="get">
+                        <input type="hidden" name="action" value="join">
+                        <input type="submit" class="btn btn-primary" value="Return">
                     </form>
                 </div>
             </div>

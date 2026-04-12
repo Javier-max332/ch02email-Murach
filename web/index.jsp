@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-
-
-
-
-
-
+<%-- 
+    Document   : error
+    Created on : 27 mar 2026, 8:13:21 a.m.
+    Author     : Javier
+--%>
+<%@ page language="java" import="java.util.*, murach.email.*" contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <html>
     <head>
         <title>Murach's Java Servlets and JSP</title>
@@ -17,7 +18,7 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
     </head>
     <body>
-        <div class='container'>
+        <div class='container mt-5'>
             <div class='row'>
                 <div class='col'>
                     <h1>Join our email list</h1>
@@ -54,6 +55,16 @@
                         <div class='mb-3 mt-3'>
                             <label for="last-name" class="form-label"> Last Name</label>
                             <input type="text" class="form-control" id="last-name" placeholder="Enter Last Name" name="lastName" required>
+                        </div>
+                        
+                        <div class='mb-3 mt-3'>
+                            <label for='miSelect'>Rol: </label>
+                            <select class='form-control' id='miRol' name='miRol'>
+                                <!-- uso de JSTL para iterar el ArrayList -->
+                                <c:forEach var="opcion" items="${roles}">
+                                    <option value='${opcion.id}'>${opcion.nombre}</option>
+                                </c:forEach>
+                            </select>
                         </div>
                         
                         <button type="submit" class="btn btn-primary">Enviar</button>

@@ -17,86 +17,87 @@ import java.util.List;
  * @author Javier
  */
 public class UserDB {
-    
+
     /**
-     * Insert un nuevo usuario en la bd
-     * 
+     * Inserta un nuevo usuario en la bd
+     *
      * @param user
-     * @return 
+     * @return
      */
     public static int insert(User user) {
-        //Obtiene una instancia del ConnectionPool para gestionar las conexciones a la base de datos
+        // Obtiene una instancia del ConnectionPool para gestionar las conexiones a la base de datos
         ConnectionPool pool = ConnectionPool.getInstance();
-        
-        // Obtiene una conexción de la pool
+
+        // Obtiene una conexión de la pool
         Connection connection = pool.getConnection();
         PreparedStatement ps = null;
-        
-        //Consulta SQL para insert un nuevo usuario en la tabla 'user'
+
+        // Consulta SQL para insertar un nuevo usuario en la tabla 'user'
         String query
-                = "INSERT INTO user (Email, FirstName, LastName) "
-                + "VALUES (?,?,?)";
+                = "INSERT INTO user (Email, FirstName, LastName, Id) "
+                + "VALUES (?, ?, ?, ?)";
         try {
-            //Prepa la declaración SQL
+            // Prepara la declaración SQL
             ps = connection.prepareStatement(query);
-            
+
             // Establece los valores en la consulta preparada a partir del objeto User proporcionado
             ps.setString(1, user.getEmail());
             ps.setString(2, user.getFirstName());
             ps.setString(3, user.getLastName());
-            
-            // Ejecuta la actualización de la base de datos el número de filas afectadas
+            ps.setInt(4, user.getRol().getId());
+
+            // Ejecuta la actualización de la base de datos y retorna el número de filas afectadas
             return ps.executeUpdate();
         } catch (SQLException e) {
-            //Si ocurre una excepción SQLException, caputa el error
+            // Si ocurre una excepción SQLException, captura el error
             System.out.println(e);
-            Error.descripcion = e.getMessage(); // Asigna el mensaje de error a un objeto Error
+            Error.descripcion = e.getMessage();  // Asigna el mensaje de error a un objeto Error          
             return 0; // Retorna 0 para indicar fallo en la inserción
         } finally {
             // Asegura el cierre de la PreparedStatement y la liberación de la conexión en el bloque finally
             DBUtil.closePreparedStatement(ps);
             pool.freeConnection(connection);
         }
-    }// fin del método
-    
+    }//fin del método
+
     /**
-     * Retirna la lista de usuarios dados de alta en la bd
-     * 
+     * Retorna la lista de usuarios dados de alta en la bd
+     *
      * @return
      */
     public static List<User> getAllUsers() {
-        //Obtiene una instancia del ConnectionPool para gestionar las conexiones a la base de datos
+        // Obtiene una instancia del ConnectionPool para gestionar las conexiones a la base de datos
         ConnectionPool pool = ConnectionPool.getInstance();
-        
-        //obtiene una conexión del pool
+
+        // obtiene una conexión del pool
         Connection connection = pool.getConnection();
-        
+
         PreparedStatement ps = null;
         ResultSet rs = null;
-        
+
         //consulta para obtener todos los usuarios
         String query = "SELECT * FROM user";
-        
+
         try {
             //prepara la declaración SQL
             ps = connection.prepareStatement(query);
-            
+
             //ejecuta la consulta
             rs = ps.executeQuery();
-            
-            //Conección para almacenar la lista de usuarios
+
+            //Colección para almacenar la lista de usuarios
             ArrayList<User> users = new ArrayList<>();
-            
-            //creamos un objeto de tipo user 
+
+            //creamos un objeto de tipo user
             User user = null;
-            
+
             //se recorre la lista de elementos encontrados en la bd
             while (rs.next()) {
                 user = new User();
                 user.setFirstName(rs.getString("FirstName"));
                 user.setLastName(rs.getString("LastName"));
                 user.setEmail(rs.getString("Email"));
-                
+
                 users.add(user); //se agrega el elemento a la colección.
             }
             
@@ -110,24 +111,24 @@ public class UserDB {
             DBUtil.closePreparedStatement(ps);
             pool.freeConnection(connection);
         }
-    }//fin del méodo getAllUsers
+    }//fin del método getAllUsers
     
     /**
      * Elimina un usuario de la base de datos
      * @param email // email del usuario a eliminar 
-     * @return
+     * @return 
      */
     public static int delete(String email) {
         ConnectionPool pool = ConnectionPool.getInstance();
         Connection connection = pool.getConnection();
         PreparedStatement ps = null;
-        
+
         String query = "DELETE FROM user "
-                + "WHERE Email = ?";       
+                + "WHERE Email = ?";
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, email);
-            
+
             return ps.executeUpdate();
         } catch (SQLException e) {
             System.out.println(e);
@@ -141,24 +142,24 @@ public class UserDB {
     
     /**
      * Modifica los datos de un usuario existente
-     * @param user recibe un ibjeto de tipo user como parámetro
-     * @return
+     * @param user recibe un objeto de tipo user como parámetro
+     * @return 
      */
     public static int update(User user) {
         ConnectionPool pool = ConnectionPool.getInstance();
         Connection connection = pool.getConnection();
         PreparedStatement ps = null;
-        
+
         String query = "UPDATE user SET "
                 + "FirstName = ?, "
-                + "LastName = ?"
-                + " WHERE Email = ?";
+                + "LastName = ? "
+                + "WHERE Email = ?";
         try {
             ps = connection.prepareStatement(query);
             ps.setString(1, user.getFirstName());
             ps.setString(2, user.getLastName());
             ps.setString(3, user.getEmail());
-            
+
             return ps.executeUpdate();
         } catch (SQLException e) {
             System.out.println(e);
@@ -168,10 +169,10 @@ public class UserDB {
             DBUtil.closePreparedStatement(ps);
             pool.freeConnection(connection);
         }
-    }//Fin del método
+    }//fin del método
     
     /**
-     * Retorna los datos de un usuario que
+     * retorna los datos de un usuario que 
      * concuerde con el email especificado
      * @param email // email del usuario
      * @return 
@@ -181,7 +182,7 @@ public class UserDB {
         Connection connection = pool.getConnection();
         PreparedStatement ps = null;
         ResultSet rs = null;
-        
+
         String query = "SELECT * FROM user "
                 + "WHERE Email = ?";
         try {
@@ -205,7 +206,5 @@ public class UserDB {
             DBUtil.closePreparedStatement(ps);
             pool.freeConnection(connection);
         }
-        
     }
-    
 }
